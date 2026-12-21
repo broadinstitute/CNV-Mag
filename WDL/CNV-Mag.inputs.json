@@ -26,6 +26,8 @@
   "CNV_Mag.dockerImage": "String (optional, default = \"us.gcr.io/tag-public/cnv-mag:v0.1\")",
   "CNV_Mag.MagSNP.HG001FilteredVcfFile": "File (optional, default = \"gs://fc-a76d0374-93e7-4c1a-8302-2a88079b480d/DRAGEN_4.3.6_NIST_default/NA12878_HG001_1000ng_3_NVX/NA12878_HG001_1000ng_3_NVX.hard-filtered.vcf.gz\")",
   "CNV_Mag.cramOrBamIndexFile": "File",
+  "CNV_Mag.refFasta": "File",
+  "CNV_Mag.refFastaIndex": "File",
   "CNV_Mag.SamtoolsDepth.runtimeAttributes": {
     "disk_size_gb": "Int",
     "preemptible": "Int",
