@@ -14,6 +14,9 @@ workflow CNV_Mag {
         String dockerImage = "us.gcr.io/tag-public/cnv-mag:v0.6"
         File cramOrBamFile
         File cramOrBamIndexFile
+        # Reference FASTA (+ .fai) the sample was aligned to; needed to decode CRAM
+        File refFasta
+        File refFastaIndex
         String refGenome = "hg38"
         File? cnvBedFile
         Array[String]? cnvIntervals
@@ -43,6 +46,8 @@ workflow CNV_Mag {
             sampleName = sampleName,
             alignedBam = cramOrBamFile,
             alignedBai = cramOrBamIndexFile,
+            refFasta = refFasta,
+            refFastaIndex = refFastaIndex,
             target_bed = GetPaddedCnvBed.paddedCnvBed
     }
 
@@ -185,6 +190,8 @@ task SamtoolsDepth {
             String sampleName
             File alignedBam
             File alignedBai
+            File refFasta
+            File refFastaIndex # .fai, localized next to refFasta
             File target_bed
             File HG001Bam = "gs://fc-a76d0374-93e7-4c1a-8302-2a88079b480d/DRAGEN_4.3.6_CNV_Mag_resource/HG001.bam"
             File HG001Bai = "gs://fc-a76d0374-93e7-4c1a-8302-2a88079b480d/DRAGEN_4.3.6_CNV_Mag_resource/HG001.bai"
@@ -196,18 +203,22 @@ task SamtoolsDepth {
             String samtoolsDocker = "euformatics/samtools:1.20"
     }
     command <<<
+        set -euo pipefail
+
         # Create output directory
         mkdir output
 
         # Move the bai file to the same directory as the bam file
         # As TDR delivers the index file to a different path
         BAMDIR=$(dirname ~{alignedBam})
-        mv ~{alignedBai} ${BAMDIR}
+        if [[ "$(dirname ~{alignedBai})" != "${BAMDIR}" ]]; then
+            mv ~{alignedBai} ${BAMDIR}
+        fi
 
         for bam in case:~{alignedBam} HG001:~{HG001Bam} HG002:~{HG002Bam}; do
             sample=${bam%%:*}
             path=${bam#*:}
-            samtools view -@ ~{runtimeAttributes.cpu} -h -b --region-file ~{target_bed} ${path} -o ${sample}_aligned_region.bam
+            samtools view -@ ~{runtimeAttributes.cpu} -h -b -T ~{refFasta} --region-file ~{target_bed} ${path} -o ${sample}_aligned_region.bam
             samtools index -@ ~{runtimeAttributes.cpu} ${sample}_aligned_region.bam
         done
 

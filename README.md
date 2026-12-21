@@ -12,10 +12,11 @@ an excellent package for structural variant visualization, as part of its workfl
 ## Workflow
 CNV-Mag takes BAM and short variant VCF files to visualize CNV events in WGS data. The workflow is shown below:
 Input:
-- BAM file and BAM index file
-  - Aligned BAM file of your sample
+- BAM/CRAM file and its index file
+  - Aligned BAM or CRAM file of your sample
   - HG001 BAM file preferred using the same pipeline as above
   - HG002 BAM file preferred using the same pipeline as above
+- Reference FASTA and its `.fai` index (`refFasta`, `refFastaIndex`): the reference your sample was aligned to
 - Short variant VCF file (Requires AF field in the INFO column)
     - Short variant VCF file of your sample
     - HG001 VCF file preferred using the same pipeline as above
